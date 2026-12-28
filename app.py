@@ -2,6 +2,7 @@ import requests
 from flask import Flask, jsonify, render_template
 
 from crosswind import crosswind_kt
+from freshness import check_freshness
 from metar_parser import parse_metar
 from rules import assess
 
@@ -45,7 +46,7 @@ def home():
     weather["crosswind_kt"] = crosswind_kt(
         "WIMM", weather["wind_dir"], weather["wind_speed"], weather["wind_gust"]
     )
-    weather.update(assess(weather))
+    weather.update(check_freshness(assess(weather), weather["raw"]))
     return jsonify(weather)
 
 
