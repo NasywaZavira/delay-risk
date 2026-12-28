@@ -1,34 +1,9 @@
 import requests
-from flask import Flask, jsonify, render_template
+from flask import Flask, jsonify, render_template, request
 
-from crosswind import crosswind_kt
-from freshness import check_freshness
-from metar_parser import parse_metar
-from rules import assess
+from stations import get_stations
 
 app = Flask(__name__)
-
-API_URL = "https://aviationweather.gov/api/data/metar"
-
-
-def fetch_metar(icao):
-    """Return the latest METAR for an airport, or None if unavailable."""
-    try:
-        response = requests.get(
-            API_URL,
-            params={"ids": icao, "format": "json"},
-            headers={"User-Agent": "delay-risk-student-project"},
-            timeout=10,
-        )
-        response.raise_for_status()
-        if response.status_code == 204:  # no report for this airport
-            return None
-        data = response.json()
-    except (requests.RequestException, ValueError) as error:
-        print("Could not fetch weather:", error)
-        return None
-
-    return data[0] if data else None
 
 
 @app.route("/")
@@ -36,18 +11,25 @@ def dashboard():
     return render_template("index.html")
 
 
-@app.route("/api/weather")
-def home():
-    metar = fetch_metar("WIMM")
-    if metar is None:
+@app.route("/map")
+def airport_map():
+    return render_template("map.html")
+
+
+@app.route("/api/stations")
+@app.route("/api/weather", endpoint="weather")
+def api():
+    try:
+        stations = get_stations()
+    except (requests.RequestException, ValueError, OSError) as error:
+        print("Could not load weather:", error)
         return jsonify({"error": "Weather unavailable"}), 503
-    print(metar)
-    weather = parse_metar(metar)
-    weather["crosswind_kt"] = crosswind_kt(
-        "WIMM", weather["wind_dir"], weather["wind_speed"], weather["wind_gust"]
-    )
-    weather.update(check_freshness(assess(weather), weather["raw"]))
-    return jsonify(weather)
+    if request.endpoint != "weather":
+        return jsonify(list(stations.values()))
+    station = stations.get(request.args.get("id", "WIMM").upper())
+    if station is None:
+        return jsonify({"error": "No report for this airport"}), 404
+    return jsonify(station)
 
 
 if __name__ == "__main__":
