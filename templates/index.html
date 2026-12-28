@@ -27,17 +27,18 @@
 </head>
 <body>
 <main>
-  <h1>Kualanamu (WIMM) delay risk</h1>
+  <a href="/map">← Indonesia map</a>
+  <h1 id="title">Delay risk</h1>
   <div id="banner" aria-live="polite"><div id="risk">Loading…</div><div id="reasons"></div></div>
   <section class="grid">
-    <svg viewBox="0 0 200 200" role="img" aria-label="Runway 05/23 and wind direction">
+    <svg viewBox="0 0 200 200" role="img" aria-label="Runway and wind direction">
       <circle cx="100" cy="100" r="95" fill="none" stroke="var(--muted)"/>
       <text x="100" y="18" text-anchor="middle" fill="var(--muted)">N</text>
-      <g transform="rotate(45 100 100)">
+      <g id="runway" visibility="hidden">
         <rect x="86" y="35" width="28" height="130" fill="var(--tarmac)"/>
         <path d="M100 45V155" stroke="#fff" stroke-dasharray="10 8"/>
-        <text x="100" y="180" text-anchor="middle" fill="var(--text)">05</text>
-        <text x="100" y="30" text-anchor="middle" fill="var(--text)">23</text>
+        <text x="100" y="180" text-anchor="middle" fill="var(--text)" id="le"></text>
+        <text x="100" y="30" text-anchor="middle" fill="var(--text)" id="he"></text>
       </g>
       <path id="wind" d="M100 6V62M90 48L100 64L110 48" fill="none" stroke="#e8590c" stroke-width="5" visibility="hidden"/>
     </svg>
@@ -63,10 +64,17 @@ async function load() {
   el("raw").textContent = "–";
   el("wind").setAttribute("visibility", "hidden");
   try {
-    const response = await fetch("/api/weather");
+    const response = await fetch("/api/weather" + location.search);
     if (!response.ok) throw new Error();
     const w = await response.json();
-    show(w.risk, w.reasons);
+    show(w.risk, w.crosswind_unchecked ? [...w.reasons, "Crosswind not checked"] : w.reasons);
+    el("title").textContent = `${w.name} (${w.id}) delay risk`;
+    if (w.heading != null) {
+      el("runway").setAttribute("transform", `rotate(${w.heading} 100 100)`);
+      el("runway").setAttribute("visibility", "visible");
+      el("le").textContent = w.le;
+      el("he").textContent = w.he;
+    }
 
     const t = w.raw.match(/\b(\d{2})(\d{2})(\d{2})Z\b/);
     const rows = {
