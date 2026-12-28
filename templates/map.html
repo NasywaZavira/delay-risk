@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indonesia delay risk map</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+  html, body { height:100%; margin:0; font:15px system-ui, sans-serif; }
+  body { display:flex; flex-direction:column; }
+  header { padding:.6rem 1rem; background:#101a24; color:#e8eef4; }
+  #map { flex:1; }
+</style>
+</head>
+<body>
+<header><b>Indonesia delay risk</b> · <span id="status">Loading…</span><br>
+<small>Green low, yellow possible, red likely, grey unavailable. Dashed = crosswind not checked. Educational use only.</small></header>
+<div id="map"></div>
+<script>
+const map = L.map("map").setView([-2.5, 118], 5);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {attribution: "© OpenStreetMap contributors"}).addTo(map);
+const colors = {Low: "#1d7a46", Possible: "#f2c230", Likely: "#b3261e", Unavailable: "#777"};
+
+fetch("/api/stations").then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(stations => {
+  for (const s of stations) {
+    const popup = document.createElement("div");
+    for (const text of [`${s.id} – ${s.name}`, `${s.risk}: ${s.reasons.join(", ")}`,
+                        s.crosswind_unchecked ? "Crosswind not checked" : ""]) {
+      const line = document.createElement("div");
+      line.textContent = text;
+      popup.append(line);
+    }
+    const link = document.createElement("a");
+    link.href = "/?id=" + encodeURIComponent(s.id);
+    link.textContent = "Full details";
+    popup.append(link);
+    L.circleMarker([s.lat, s.lon], {radius: 8, color: "#111", weight: 2, fillColor: colors[s.risk],
+      fillOpacity: .9, dashArray: s.crosswind_unchecked ? "3 3" : null}).bindPopup(popup).addTo(map);
+  }
+  document.getElementById("status").textContent = stations.length + " airports with reports";
+}).catch(() => document.getElementById("status").textContent = "Could not load. Check the terminal.");
+</script>
+</body>
+</html>
