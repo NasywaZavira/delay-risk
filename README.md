@@ -11,6 +11,15 @@ Educational Indonesian airport weather and delay-risk application.
 
 ## Run locally
 
+Install dependencies:
+
+```powershell
+cd backend
+pip install -r requirements.txt
+cd ../frontend
+npm install
+```
+
 Start the Flask API:
 
 ```powershell
