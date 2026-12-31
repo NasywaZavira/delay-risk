@@ -1,0 +1,1 @@
+"""Weather assessment service modules."""

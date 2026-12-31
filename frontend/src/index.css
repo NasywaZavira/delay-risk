@@ -1,0 +1,36 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #13212e;
+  background: #e9eef2;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+
+.map-page { height: 100vh; display: flex; flex-direction: column; }
+.map-page header { padding: .7rem 1rem; color: #fff; background: #101a24; }
+.map-page header small { display: block; }
+.map { flex: 1; }
+
+.airport-page { max-width: 42rem; margin: auto; padding: 1.5rem 1rem; }
+.airport-page h1 { margin: 1rem 0; font-size: 1.3rem; }
+.airport-page section { background: #fff; border-radius: 8px; padding: 1rem; margin-top: 1rem; }
+.airport-page small { display: block; color: #566878; margin-top: 1rem; }
+
+.risk-banner { color: #fff; background: #5b6773; border-radius: 8px; padding: 1rem 1.25rem; }
+.risk-banner strong { display: block; font-size: 2rem; }
+.risk-banner p { margin: .25rem 0 0; }
+.risk-banner.Low { background: #1d7a46; }
+.risk-banner.Possible { background: #f2c230; color: #1c1600; }
+.risk-banner.Likely { background: #b3261e; }
+
+.weather-grid { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+.runway-diagram { width: 12rem; margin: auto; }
+.runway-diagram rect { fill: #2f3b46; }
+.weather-values { display: grid; grid-template-columns: repeat(2, auto); gap: .4rem 1.5rem; margin: auto; }
+.weather-values div { display: contents; }
+.weather-values dt { color: #566878; }
+.weather-values dd { margin: 0; font-weight: 600; }
+code { overflow-wrap: anywhere; }
