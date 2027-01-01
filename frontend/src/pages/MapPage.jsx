@@ -13,13 +13,12 @@ const colors = {
 // Move the map to the search results
 function FitResults({ query, results }) {
   const map = useMap()
-  const key = results.map((s) => s.id).join()
 
   useEffect(() => {
     if (query && results.length) {
       map.fitBounds(results.map((s) => [s.lat, s.lon]), { maxZoom: 8, padding: [40, 40] })
     }
-  }, [query, key]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [query, results.length > 0]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return null
 }
@@ -42,12 +41,33 @@ export default function MapPage() {
     setHidden((old) => (old.includes(risk) ? old.filter((r) => r !== risk) : [...old, risk]))
 
   useEffect(() => {
-    getStations()
-      .then((items) => {
-        setStations(items)
-        setStatus(`${items.length} airports with reports`)
-      })
-      .catch(() => setStatus('Could not load. Check the backend.'))
+    const interval = 5 * 60 * 1000
+    let lastLoad = 0
+
+    const load = () => {
+      lastLoad = Date.now()
+      getStations()
+        .then((items) => {
+          setStations(items)
+          const time = new Date().toLocaleTimeString()
+          setStatus(`${items.length} airports with reports · last checked ${time}`)
+        })
+        .catch(() => setStatus('Update failed. Colours shown may be out of date.'))
+    }
+
+    // Load only when the tab is visible and the data is due
+    const refresh = () => {
+      if (!document.hidden && Date.now() - lastLoad >= interval) load()
+    }
+
+    load()
+    const timer = setInterval(refresh, 30 * 1000)
+    document.addEventListener('visibilitychange', refresh)
+
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', refresh)
+    }
   }, [])
 
   return (
