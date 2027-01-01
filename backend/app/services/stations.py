@@ -51,7 +51,7 @@ def load_airports():
     for row in read_csv("airports.csv"):
         code = row.get("icao_code") or row["ident"]
         if row["iso_country"] == "ID" and re.fullmatch(r"W[AI][A-Z]{2}", code) and row["type"] != "closed":
-            airports[code] = {"id": code, "ident": row["ident"], "name": row["name"],
+            airports[code] = {"id": code, "city": row["municipality"], "iata": row["iata_code"], "ident": row["ident"], "name": row["name"],
                               "lat": float(row["latitude_deg"]), "lon": float(row["longitude_deg"]),
                               "runways": []}
     by_ident = {a["ident"]: a for a in airports.values()}
@@ -86,6 +86,7 @@ def build_station(airport, metar):
     result = assess({**weather, "crosswind_kt": 0} if unchecked else weather)
     result = check_freshness(result, weather["raw"])
     return {**weather, **result, "id": airport["id"], "name": airport["name"],
+            "city": airport["city"], "iata": airport["iata"],
             "lat": airport["lat"], "lon": airport["lon"], "heading": heading,
             "le": le, "he": he, "crosswind_unchecked": unchecked}
 
